@@ -1,6 +1,3 @@
-//このシステムは自動ノコ往復繰り返し制御システムです。
-//リレーとESP32を使用した制御システムです。
-
 #include "BluetoothSerial.h" // ライブラリ
 
 BluetoothSerial SerialBT; // SE通信のOJ宣言
@@ -128,25 +125,18 @@ void loop() {    // ↓メイン処理
       
       
       
-      //繰り返し処理左から
+      //自動往復処理
       
-      if (receiveData.startsWith("atl")){
+      if (receiveData.startsWith("at")){
+        
+              if(receiveData.startsWith("atl")){ sst3=String(receiveData.substring(int(receiveData.indexOf("l"))+1,int(receiveData.indexOf("s")))).toInt();} /*始動位置が左からの場合*/
+        else  if(receiveData.startsWith("atr")){ sst3=String(receiveData.substring(int(receiveData.indexOf("r"))+1,int(receiveData.indexOf("s")))).toInt();} /*始動位置が右からの場合*/
+       
+       rikao=String(receiveData.substring(int(receiveData.indexOf("s"))+1,int(receiveData.indexOf("c")))).toInt();
+   
+       stt4=String(receiveData.substring(int(receiveData.indexOf("c"))+1,int(receiveData.indexOf("b")))).toInt();
+       stt5=String(receiveData.substring(int(receiveData.indexOf("b"))+1,int(receiveData.indexOf("d")))).toInt();
 
-       int bxx = receiveData.indexOf("l");
-       int exx = receiveData.indexOf("s");
-       String sst2 = receiveData.substring(bxx+1,exx);
-       
-       int endidx = receiveData.indexOf("c");
-       String rikao2 = receiveData.substring(exx+1,endidx);
-       int mxx = receiveData.indexOf("b");
-       String sst4 = receiveData.substring(endidx+1,mxx);
-       int mmx = receiveData.indexOf("d");
-       String sst5 = receiveData.substring(mxx+1,mmx);
-       
-       sst3=sst2.toInt();
-       stt4=sst4.toInt();
-       stt5=sst5.toInt();
-       rikao=rikao2.toInt();
        
        for(int i =0;i<rikao;i++){
 
@@ -156,12 +146,13 @@ void loop() {    // ↓メイン処理
         if (SerialBT.available()) {
         break;
       }
-      
+
+       /*繰り返し処理メイン左から*/
+      if(receiveData.startsWith("atl")){
+       
        left();
-       SerialBT.println("片道" + String(sst3) + "秒移動中です");
-       delay(sst3*1000);
-       SerialBT.println("修正" + String(stt5) + "秒/10 移動");
-       delay(stt5*100);
+       SerialBT.println("片道" + String(sst3) + "秒移動中です"); delay(sst3*1000);
+       SerialBT.println("修正" + String(stt5) + "秒/10 移動"); delay(stt5*100);
        lrstop(); delay(200); downr(); delay(200);
        
         if (SerialBT.available()) {
@@ -170,10 +161,8 @@ void loop() {    // ↓メイン処理
        SerialBT.println(" \n折返します");
        
        right();
-       SerialBT.println("片道" + String(sst3) + "秒移動中です");
-       delay(sst3*1000);
-       SerialBT.println("修正" + String(stt4) + "秒/10 移動");
-       delay(stt4*100);
+       SerialBT.println("片道" + String(sst3) + "秒移動中です"); delay(sst3*1000);
+       SerialBT.println("修正" + String(stt4) + "秒/10 移動"); delay(stt4*100);
        lrstop(); delay(200); downr(); delay(200);
        
        
@@ -181,48 +170,16 @@ void loop() {    // ↓メイン処理
                         "\nあと" + String(kkt) + "秒です"
                         "\n片下げ0.5cmの場合" + String(i2*2) + "/" + String(rikao*2) + "cmです"
                         "\n速度を変えると距離が変化しますご注意下さい"
-                        "\nコマンド" + String(receiveData) + "実行中…\n");
-                        
-      } 
+                        "\nコマンド" + String(receiveData) + "実行中…\n");                        
+      }else 
+      
+      
+       /*繰り返し処理メイン右から*/
+      if(receiveData.startsWith("atr")){
        
-    } else 
-     
-      
-      //繰り返し処理右から
-      
-      
-      
-      if (receiveData.startsWith("atr")){
-
-       int bxx = receiveData.indexOf("r");
-       int exx = receiveData.indexOf("s");
-       String sst2 = receiveData.substring(bxx+1,exx);
-
-       int endidx = receiveData.indexOf("c");
-       String rikao2 = receiveData.substring(exx+1,endidx);
-       int mxx = receiveData.indexOf("b");
-       String sst4 = receiveData.substring(endidx+1,mxx);
-       int mmx = receiveData.indexOf("d");
-       String sst5 = receiveData.substring(mxx+1,mmx);    
-       
-       sst3=sst2.toInt();
-       stt4=sst4.toInt();
-       stt5=sst5.toInt();
-       rikao=rikao2.toInt();
-       
-       for(int i =0;i<rikao;i++){
-
-        int i2 =i+1;
-        int kkt =sst3*2*(rikao-i2);
-
-        if (SerialBT.available()) {
-        break;
-      }
        right();
-       SerialBT.println("片道" + String(sst3) + "秒移動中です");
-       delay(sst3*1000);
-       SerialBT.println("修正" + String(stt4) + "秒/10 移動");
-       delay(stt4*100);
+       SerialBT.println("片道" + String(sst3) + "秒移動中です"); delay(sst3*1000);
+       SerialBT.println("修正" + String(stt4) + "秒/10 移動"); delay(stt4*100);
        lrstop(); delay(200); downr(); delay(200);
 
       if (SerialBT.available()) {
@@ -231,22 +188,17 @@ void loop() {    // ↓メイン処理
        SerialBT.println(" \n折返します");
        
        left();
-       SerialBT.println("片道" + String(sst3) + "秒移動中です");
-       delay(sst3*1000);
-       SerialBT.println("修正" + String(stt5) + "秒/10 移動");
-       delay(stt5*100);
+       SerialBT.println("片道" + String(sst3) + "秒移動中です"); delay(sst3*1000);
+       SerialBT.println("修正" + String(stt5) + "秒/10 移動"); delay(stt5*100);
        lrstop(); delay(200); downr(); delay(200);
-       
-         
+                
        SerialBT.println("\n片道" + String(sst3) + "秒往復の" + String(i2) + "/" + String(rikao) + "回目です"
                         "\nあと" + String(kkt) + "秒です"
                         "\n片下げ0.5cmの場合" + String(i2*2) + "/" + String(rikao*2) + "cmです"
                         "\n速度を変えると距離が変化しますご注意下さい"
-                        "\nコマンド" + String(receiveData) + "実行中…\n");
-                        
-      } 
-
-       
+                        "\nコマンド" + String(receiveData) + "実行中…\n");                 
+        } 
+      }   
     } else {SerialBT.println("入力は半角英数字です範囲外または無効です\nコマンドの連続送信に注意");}
     
    SerialBT.println("\nコマンド" + String(receiveData) + "処理が終了しました"
